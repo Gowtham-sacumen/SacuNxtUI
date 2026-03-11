@@ -137,24 +137,6 @@ export function ConnectorsDashboard() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-
-        <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 hide-scrollbar">
-          <Filter size={18} className="text-slate-400 mr-2" />
-          {["All", "Running", "Idle", "Error"].map((status) => (
-            <button
-              key={status}
-              onClick={() => setStatusFilter(status as any)}
-              className={clsx(
-                "px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 shadow-sm",
-                statusFilter === status
-                  ? "bg-slate-900 dark:bg-indigo-600 text-white shadow-slate-900/20 dark:shadow-indigo-600/30 scale-105"
-                  : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700"
-              )}
-            >
-              {status}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Grid */}
