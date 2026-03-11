@@ -374,7 +374,7 @@ export function IntegrationsDashboard() {
                                 <TooltipTrigger asChild>
                                   <button 
                                     onClick={(e) => handleAction(e, integration.id, 'Force_Started')} 
-                                    disabled={['running', 'Force_Started'].includes(integration.status) || isProcessing}
+                                    disabled={isProcessing}
                                     className={clsx("p-2 rounded-lg transition-all duration-300 ease-out flex items-center justify-center", integration.status === 'Force_Started' ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20" : "text-indigo-600 dark:text-indigo-400 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed")}
                                   >
                                     <Zap size={14} className={integration.status === 'Force_Started' ? 'fill-current' : ''} />
@@ -467,7 +467,7 @@ export function IntegrationsDashboard() {
                   <div>
                     <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">Payload (JSON format)</label>
                     <textarea
-                      rows={4}
+                      rows={20}
                       value={newIntExtras}
                       onChange={(e) => setNewIntExtras(e.target.value)}
                       className="block w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/50 font-mono text-xs focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors dark:text-slate-300"
