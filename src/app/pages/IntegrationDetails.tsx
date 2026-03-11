@@ -155,7 +155,7 @@ export function IntegrationDetails() {
     .map(item => ({
       time: new Date(item.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       fullTime: item.startedAt,
-      pulled: item.logCollectorCount + item.normalizerCount,
+      pulled: item.logCollectorCount,
       pushed: item.publisherCount,
       status: item.status,
       id: item.id,
@@ -387,21 +387,19 @@ export function IntegrationDetails() {
           <table className="min-w-full divide-y divide-slate-200/50 dark:divide-slate-700/50">
             <thead className="bg-slate-50/50 dark:bg-slate-900/50">
               <tr>
-                <th scope="col" className="w-12 px-8 py-4"></th>
                 <th scope="col" className="px-4 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Group ID</th>
                 <th scope="col" className="px-4 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Started At</th>
                 <th scope="col" className="px-4 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
                 <th scope="col" className="px-4 py-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Log Collector</th>
                 <th scope="col" className="px-4 py-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Normalizer</th>
                 <th scope="col" className="px-4 py-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Publisher</th>
-                <th scope="col" className="px-4 py-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">stopped At</th>
+                <th scope="col" className="px-4 py-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Stopped At</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-transparent">
               {historyLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
-                    <td className="px-8 py-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-24"></div></td>
                     <td className="px-4 py-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div></td>
                     <td className="px-4 py-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-36"></div></td>
                     <td className="px-4 py-5"><div className="h-6 bg-slate-200 dark:bg-slate-700 rounded-full w-20"></div></td>
@@ -412,77 +410,38 @@ export function IntegrationDetails() {
                   </tr>
                 ))
               ) : (
-                displayHistory.map((run) => {
-                  const isExpanded = expandedRows.has(run.id);
-                  return (
-                <React.Fragment key={run.id}>
-                    <tr 
-                      className={clsx(
-                        "hover:bg-slate-50/80 dark:hover:bg-slate-700/50 cursor-pointer transition-all duration-200", 
-                        isExpanded && "bg-slate-50/80 dark:bg-slate-700/50 shadow-inner",
-                        highlightedRow === run.id && "bg-indigo-50/80 dark:bg-indigo-500/10 ring-2 ring-indigo-500/50 ring-inset"
-                      )}
-                      onClick={() => toggleRow(run.id)}
-                    >
-                      <td className="px-8 py-5 whitespace-nowrap text-slate-400">
-                        <motion.div animate={{ rotate: isExpanded ? 90 : 0 }} transition={{ duration: 0.2 }}>
-                          <ChevronRight size={18} />
-                        </motion.div>
-                      </td>
-                      <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                        {run.id}
-                      </td>
-                      <td className="px-4 py-5 whitespace-nowrap text-sm font-semibold text-slate-600 dark:text-slate-300">
-                        {run.startedAt}
-                      </td>
-                      <td className="px-4 py-5 whitespace-nowrap">
-                        <HistoryStatusBadge status={run.status} />
-                      </td>
-                      <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {run.logCollectorCount}
-                      </td>
-                      <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {run.normalizerCount}
-                      </td>
-                      <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-slate-100 text-right">
-                        {run.publisherCount}
-                      </td>
-                      <td className="px-4 py-5 whitespace-nowrap text-sm font-semibold text-slate-500 dark:text-slate-400 text-right">
-                        {run.stoppedAt}
-                      </td>
-                    </tr>
-                    <AnimatePresence>
-                      {isExpanded && (
-                        <motion.tr
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <td colSpan={8} className="px-8 py-6 bg-slate-50/80 dark:bg-slate-800/80 border-b border-slate-200/50 dark:border-slate-700/50">
-                            <div className="rounded-[1rem] bg-slate-900 p-5 text-sm font-mono text-emerald-400 overflow-x-auto shadow-inner border border-slate-800">
-                              {run.status === "Failed" ? (
-                                <div className="text-rose-400 leading-relaxed">
-                                  <span className="text-slate-500">[{run.timestamp}]</span> <span className="text-rose-500 font-bold">[ERROR]</span> Failed to map source fields.<br/>
-                                  <span className="text-slate-500">[{run.timestamp}]</span> <span className="text-amber-500 font-bold">[TRACE]</span> NullPointerException in destination transformer.<br/>
-                                  <span className="text-slate-500">[{run.timestamp}]</span> <span className="text-rose-500 font-bold">[FATAL]</span> Terminating job. 1500 records discarded.
-                                </div>
-                              ) : (
-                                <div className="leading-relaxed">
-                                  <span className="text-slate-500">[{run.timestamp}]</span> <span className="text-blue-400 font-bold">[INFO]</span> Job initialized.<br/>
-                                  <span className="text-slate-500">[{run.timestamp}]</span> <span className="text-blue-400 font-bold">[INFO]</span> Successfully mapped {run.pulled} records.<br/>
-                                  <span className="text-slate-500">[{run.timestamp}]</span> <span className="text-blue-400 font-bold">[INFO]</span> Completed data push to destination in {run.duration}.<br/>
-                                  <span className="text-slate-500">[{run.timestamp}]</span> <span className="text-emerald-500 font-bold">[SUCCESS]</span> Job finished with 0 errors.
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                        </motion.tr>
-                      )}
-                    </AnimatePresence>
-                  </React.Fragment>
-                );
-              }))}
+                displayHistory.map((run) => (
+                  <tr 
+                    key={run.id}
+                    className={clsx(
+                      "hover:bg-slate-50/80 dark:hover:bg-slate-700/50 transition-all duration-200", 
+                      highlightedRow === run.id && "bg-indigo-50/80 dark:bg-indigo-500/10 ring-2 ring-indigo-500/50 ring-inset"
+                    )}
+                  >
+                    <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                      {run.id}
+                    </td>
+                    <td className="px-4 py-5 whitespace-nowrap text-sm font-semibold text-slate-600 dark:text-slate-300">
+                      {run.startedAt}
+                    </td>
+                    <td className="px-4 py-5 whitespace-nowrap">
+                      <HistoryStatusBadge status={run.status} />
+                    </td>
+                    <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-slate-100 text-right">
+                      {run.logCollectorCount}
+                    </td>
+                    <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-slate-100 text-right">
+                      {run.normalizerCount}
+                    </td>
+                    <td className="px-4 py-5 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-slate-100 text-right">
+                      {run.publisherCount}
+                    </td>
+                    <td className="px-4 py-5 whitespace-nowrap text-sm font-semibold text-slate-500 dark:text-slate-400 text-right">
+                      {run.stoppedAt}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
